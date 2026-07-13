@@ -1,0 +1,476 @@
+---
+import { BTN_BASE, BTN_PRIMARY, BTN_SM } from '../lib/button-styles';
+
+interface Step {
+	credits: number;
+	price: number;
+}
+
+interface Props {
+	title?: string;
+	subtitle?: string;
+	steps?: Step[];
+	defaultIndex?: number;
+}
+
+const {
+	title = 'Pricing that grows with your hiring',
+	subtitle = 'Only pay for what you use. Choose the number of screening credits that fits your team—no subscriptions, no lock-in.',
+	// Real pay-as-you-go credit tiers (from the reference app).
+	steps = [
+		{ credits: 25, price: 0 },
+		{ credits: 100, price: 15 },
+		{ credits: 250, price: 29 },
+		{ credits: 500, price: 49 },
+		{ credits: 1000, price: 79 },
+		{ credits: 5000, price: 299 },
+		{ credits: 10000, price: 499 },
+	],
+	defaultIndex = 2,
+} = Astro.props;
+
+const words = subtitle.split(' ');
+let charIndex = 0;
+const wordChars = words.map((word) => {
+	const chars = word.split('').map((char) => ({ char, index: charIndex++ }));
+	charIndex += 1; // account for the space after this word
+	return chars;
+});
+const totalChars = subtitle.length;
+
+const initial = steps[defaultIndex];
+const initialFill = ((defaultIndex / (steps.length - 1)) * 100).toFixed(2);
+
+const priceLabel = (p: number) => (p === 0 ? 'Free' : `$${p}.00`);
+
+// Lucide-style inline icon paths (this is Astro, so no lucide-react import).
+const icons: Record<string, string> = {
+	check: '<path d="M20 6 9 17l-5-5"/>',
+	sparkles:
+		'<path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3z"/>',
+	layers:
+		'<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.57 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
+	users:
+		'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+	shield:
+		'<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/>',
+	search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+	file: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>',
+	headphones:
+		'<path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5a9 9 0 0 1 18 0v5a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/>',
+	globe: '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>',
+	briefcase: '<rect width="20" height="14" x="2" y="7" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',
+	lock: '<rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+	blocks:
+		'<path d="M10 22V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1z"/><rect x="14" y="3" width="7" height="7" rx="1"/><path d="M14 15h6a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1h-6z"/>',
+	gauge: '<path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/>',
+	zap: '<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
+	rocket:
+		'<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"/><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/>',
+	building:
+		'<path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18z"/><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"/><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"/><path d="M10 6h4"/><path d="M10 10h4"/><path d="M10 14h4"/><path d="M10 18h4"/>',
+};
+
+function featureIcon(text: string): string {
+	const s = text.toLowerCase();
+	if (s.includes('credit')) return 'sparkles';
+	if (s.includes('all features') || s.includes('everything')) return 'layers';
+	if (s.includes('team member')) return 'users';
+	if (s.includes('verification')) return 'shield';
+	if (s.includes('search')) return 'search';
+	if (s.includes('thank you') || s.includes('page')) return 'file';
+	if (s.includes('support')) return 'headphones';
+	if (s.includes('domain')) return 'globe';
+	if (s.includes('manager') || s.includes('onboarding')) return 'briefcase';
+	if (s.includes('sso') || s.includes('security')) return 'lock';
+	if (s.includes('integration')) return 'blocks';
+	if (s.includes('sla')) return 'gauge';
+	return 'check';
+}
+
+// Subscription plans (real content from the reference app).
+const defaultCycle = 'yearly';
+const plans = [
+	{
+		id: 'starter',
+		name: 'Starter',
+		icon: 'zap',
+		popular: false,
+		desc: 'For small teams hiring occasionally',
+		price: { monthly: 49, yearly: 41 } as Record<string, number>,
+		credits: { monthly: '500', yearly: '6,000' } as Record<string, string>,
+		features: [
+			'All Features from Pay As You Go',
+			'3 Team Members',
+			'2 Candidate Verifications/mo',
+			'Limited AI Search',
+			'Thank You Page Customization',
+			'Priority Support',
+		],
+		cta: 'Start free trial',
+		href: 'https://app.hiringforms.io',
+	},
+	{
+		id: 'pro',
+		name: 'Pro',
+		icon: 'rocket',
+		popular: true,
+		desc: 'For growing teams hiring regularly',
+		price: { monthly: 129, yearly: 108 } as Record<string, number>,
+		credits: { monthly: '2,000', yearly: '24,000' } as Record<string, string>,
+		features: [
+			'All Features from Starter Plan',
+			'10 Team Members',
+			'10 Candidate Verifications/mo',
+			'Unlimited AI Search',
+			'Custom Domain',
+			'Account Manager & Onboarding',
+		],
+		cta: 'Start free trial',
+		href: 'https://app.hiringforms.io',
+	},
+	{
+		id: 'enterprise',
+		name: 'Enterprise',
+		icon: 'building',
+		popular: false,
+		desc: 'For large teams with custom needs',
+		price: null as Record<string, number> | null,
+		credits: null as Record<string, string> | null,
+		features: [
+			'Unlimited AI Screening Credits',
+			'Unlimited Everything',
+			'SSO & Advanced Security',
+			'Dedicated Account Manager',
+			'Custom Integrations',
+			'SLA Guarantee',
+		],
+		cta: 'Contact sales',
+		href: 'mailto:support@hiringforms.io',
+	},
+];
+
+const billingData = plans
+	.filter((p) => p.price)
+	.map((p) => ({ id: p.id, price: p.price, credits: p.credits }));
+---
+
+<section id="pricing" class="mx-auto max-w-[1200px] scroll-mt-24 px-5 py-20 sm:py-28">
+	<!-- Section header — matches section 2 (left-aligned heading + scroll-reveal subtitle) -->
+	<div class="mb-12 max-w-[720px] text-left">
+		<h2 class="mb-6 font-heading text-[clamp(2rem,4vw,3rem)] leading-[1.1] font-semibold tracking-[-0.03em] text-[#101011]">
+			{title}
+		</h2>
+		<div id="pricing-subtitle-wrapper">
+			<p id="pricing-subtitle" style={`--n:${totalChars}`} class="text-[clamp(1.25rem,2vw,1.75rem)] leading-[1.5] text-[#3d3d3d]">
+				{
+					wordChars.map((chars, wi) => (
+						<>
+							<span class="inline-block whitespace-nowrap">
+								{
+									chars.map(({ char, index }) => (
+										<span style={`--wi:${index}`} class="reveal-word inline-block motion-reduce:opacity-100 motion-reduce:blur-none">
+											{char}
+										</span>
+									))
+								}
+							</span>
+							{wi < wordChars.length - 1 ? ' ' : ''}
+						</>
+					))
+				}
+			</p>
+		</div>
+	</div>
+
+	<!-- Pay-as-you-go slider card — full width -->
+	<div
+		id="pricing-card"
+		class="w-full translate-y-8 rounded-[24px] border border-black/[0.07] bg-gradient-to-br from-[#fafafa] to-[#f2f2f4] p-6 opacity-0 shadow-[0_20px_60px_rgba(0,0,0,0.07)] transition-[opacity,transform] duration-700 ease-out data-[visible]:translate-y-0 data-[visible]:opacity-100 motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:transition-none sm:p-9"
+	>
+		<div class="mb-4 flex items-center gap-2 text-[#6b6b6b]">
+			<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" set:html={icons.zap} />
+			<span class="text-sm font-medium">Pay as you go</span>
+		</div>
+
+		<h3 class="font-heading text-2xl font-bold tracking-[-0.02em] text-[#101011]">Flexible pay-as-you-go credits</h3>
+		<p class="mt-2 text-sm text-[#6b6b6b]">Slide to choose the credit pack that fits your hiring.</p>
+
+		<div class="mt-8">
+			<input
+				id="pricing-slider"
+				class="pricing-slider"
+				type="range"
+				min="0"
+				max={steps.length - 1}
+				step="1"
+				value={defaultIndex}
+				style={`--fill:${initialFill}%`}
+				aria-label="Number of credits"
+			/>
+			<div class="mt-4 flex justify-between gap-2">
+				{
+					steps.map((step, i) => (
+						<div data-tick={i} class="flex flex-col gap-0.5">
+							<span
+								class:list={[
+									'tick-price text-sm font-semibold tabular-nums transition-colors',
+									i === defaultIndex ? 'text-[#432348]' : 'text-[#101011]',
+								]}
+							>
+								{step.price === 0 ? 'Free' : `$${step.price}`}
+							</span>
+							<span class="hidden text-xs whitespace-nowrap text-[#6b6b6b] sm:block">{step.credits.toLocaleString()} credits</span>
+						</div>
+					))
+				}
+			</div>
+		</div>
+
+		<div class="mt-10">
+			<div class="text-[clamp(1.75rem,4vw,2.25rem)] leading-none font-bold text-[#101011]">
+				<span id="pricing-price">{priceLabel(initial.price)}</span>
+				<span class="font-medium text-[#a3a3a3]">for</span>
+				<span id="pricing-credits">{initial.credits.toLocaleString()}</span>
+				<span class="font-medium text-[#a3a3a3]">credits</span>
+			</div>
+
+			<a
+				class={`${BTN_BASE} ${BTN_PRIMARY} ${BTN_SM} !font-medium mt-6`}
+				href="https://app.hiringforms.io"
+				target="_blank"
+				rel="noopener noreferrer"
+			>
+				Get Started
+			</a>
+		</div>
+	</div>
+
+	<!-- Subscription plans -->
+	<div class="mt-16">
+		<div class="mb-8 flex flex-col items-start justify-between gap-4 md:flex-row md:items-center">
+			<h3 class="font-heading text-xl font-bold tracking-[-0.02em] text-[#101011]">Or choose a subscription plan</h3>
+
+			<div class="flex flex-wrap items-center gap-3">
+				<div class="inline-flex rounded-full border border-black/10 bg-white p-1">
+					<button id="cycle-monthly" type="button" class="rounded-full px-4 py-1.5 text-sm font-medium text-[#6b6b6b] transition-colors">
+						Monthly
+					</button>
+					<button id="cycle-yearly" type="button" class="rounded-full bg-[#101011] px-4 py-1.5 text-sm font-medium text-white transition-colors">
+						Yearly
+					</button>
+				</div>
+				<span class="inline-flex items-center gap-1.5 rounded-full border border-green-200 bg-green-50 px-3 py-1 text-xs font-medium text-green-700">
+					<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+						<path d="M16 7h6v6" /><path d="m22 7-8.5 8.5-5-5L2 17" />
+					</svg>
+					2 Months Free
+				</span>
+			</div>
+		</div>
+
+		<div id="plans-grid" class="grid grid-cols-1 gap-6 md:grid-cols-3">
+			{
+				plans.map((plan, i) => {
+					const featureList = plan.price
+						? [`${plan.credits![defaultCycle]} AI Screening Credits`, ...plan.features]
+						: plan.features;
+					return (
+						<article
+							class:list={[
+								'relative flex translate-y-6 flex-col rounded-[20px] border bg-white p-7 opacity-0 shadow-[0_8px_40px_rgba(16,16,17,0.05)] transition-[opacity,transform] duration-500 ease-out data-[visible]:translate-y-0 data-[visible]:opacity-100 motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:transition-none',
+								plan.popular ? 'border-[#101011] ring-1 ring-[#101011]' : 'border-black/[0.07]',
+							]}
+							style={`transition-delay:${i * 120}ms`}
+						>
+							{plan.popular && (
+								<div class="absolute -top-3 left-1/2 -translate-x-1/2">
+									<span class="inline-flex items-center gap-1.5 rounded-full bg-[#101011] px-3.5 py-1 text-xs font-semibold text-white shadow-md">
+										<svg class="h-3 w-3" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+											<path d="m12 2 3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2Z" />
+										</svg>
+										Most popular
+									</span>
+								</div>
+							)}
+
+							<svg
+								class:list={['h-6 w-6', plan.popular ? 'text-[#432348]' : 'text-[#101011]']}
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="2"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								set:html={icons[plan.icon]}
+							/>
+
+							<h4 class="mt-4 font-heading text-xl font-bold tracking-[-0.02em] text-[#101011]">{plan.name}</h4>
+							<p class="mt-1 text-sm text-[#9a9a9a]">{plan.desc}</p>
+
+							<div class="my-6 h-px w-full bg-black/[0.07]" />
+
+							<ul class="mb-8 flex flex-1 flex-col gap-3">
+								{featureList.map((feature, fi) => (
+									<li class="flex items-center gap-2.5">
+										<svg
+											class="h-4 w-4 shrink-0 text-[#6b6b6b]"
+											viewBox="0 0 24 24"
+											fill="none"
+											stroke="currentColor"
+											stroke-width="2"
+											stroke-linecap="round"
+											stroke-linejoin="round"
+											set:html={icons[featureIcon(feature)]}
+										/>
+										<span class="text-sm text-[#3d3d3d]" data-credits-feature={plan.price && fi === 0 ? plan.id : undefined}>
+											{feature}
+										</span>
+									</li>
+								))}
+							</ul>
+
+							<div class="mt-auto flex items-center justify-between gap-3">
+								<div>
+									{plan.price ? (
+										<div class="flex items-baseline gap-1">
+											<span data-plan-price={plan.id} class="font-heading text-3xl font-bold text-[#101011]">
+												${plan.price[defaultCycle]}
+											</span>
+											<span class="text-sm text-[#9a9a9a]">/month</span>
+										</div>
+									) : (
+										<span class="font-heading text-xl font-bold text-[#101011]">Custom pricing</span>
+									)}
+								</div>
+
+								<a
+									class={`${BTN_BASE} ${BTN_PRIMARY} ${BTN_SM} !font-medium shrink-0`}
+									href={plan.href}
+									target="_blank"
+									rel="noopener noreferrer"
+								>
+									{plan.cta}
+								</a>
+							</div>
+						</article>
+					);
+				})
+			}
+		</div>
+	</div>
+</section>
+
+<script define:vars={{ steps, billingData }}>
+	// Pay-as-you-go slider
+	const slider = document.getElementById('pricing-slider');
+	const priceEl = document.getElementById('pricing-price');
+	const creditsEl = document.getElementById('pricing-credits');
+	const ticks = document.querySelectorAll('[data-tick] .tick-price');
+
+	if (slider) {
+		const update = () => {
+			const i = Number(slider.value);
+			const step = steps[i];
+			const pct = (i / (steps.length - 1)) * 100;
+			slider.style.setProperty('--fill', `${pct}%`);
+			if (priceEl) priceEl.textContent = step.price === 0 ? 'Free' : `$${step.price}.00`;
+			if (creditsEl) creditsEl.textContent = step.credits.toLocaleString();
+			ticks.forEach((tick, ti) => {
+				const active = ti === i;
+				tick.classList.toggle('text-[#432348]', active);
+				tick.classList.toggle('text-[#101011]', !active);
+			});
+		};
+		slider.addEventListener('input', update);
+	}
+
+	// Billing cycle toggle
+	const monthlyBtn = document.getElementById('cycle-monthly');
+	const yearlyBtn = document.getElementById('cycle-yearly');
+
+	const setCycle = (cycle) => {
+		const activeBtn = cycle === 'yearly' ? yearlyBtn : monthlyBtn;
+		const inactiveBtn = cycle === 'yearly' ? monthlyBtn : yearlyBtn;
+		activeBtn?.classList.add('bg-[#101011]', 'text-white');
+		activeBtn?.classList.remove('text-[#6b6b6b]');
+		inactiveBtn?.classList.remove('bg-[#101011]', 'text-white');
+		inactiveBtn?.classList.add('text-[#6b6b6b]');
+
+		billingData.forEach((p) => {
+			const pe = document.querySelector(`[data-plan-price="${p.id}"]`);
+			if (pe) pe.textContent = `$${p.price[cycle]}`;
+			const ce = document.querySelector(`[data-credits-feature="${p.id}"]`);
+			if (ce) ce.textContent = `${p.credits[cycle]} AI Screening Credits`;
+		});
+	};
+
+	monthlyBtn?.addEventListener('click', () => setCycle('monthly'));
+	yearlyBtn?.addEventListener('click', () => setCycle('yearly'));
+
+	// Subtitle scroll-scrubbed reveal (same mechanism as section 2)
+	const wrapperEl = document.getElementById('pricing-subtitle-wrapper');
+	const revealEl = document.getElementById('pricing-subtitle');
+
+	if (wrapperEl && revealEl) {
+		const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		if (prefersReducedMotion) {
+			revealEl.style.setProperty('--p', '1');
+		} else {
+			const SCROLL_DISTANCE_MULTIPLIER = 3;
+			let startY = 0;
+			let endY = 1;
+			const clamp01 = (v) => Math.min(1, Math.max(0, v));
+
+			const measure = () => {
+				const rect = wrapperEl.getBoundingClientRect();
+				const absoluteTop = rect.top + window.scrollY;
+				const vh = window.innerHeight;
+				const distance = rect.height * SCROLL_DISTANCE_MULTIPLIER;
+				startY = absoluteTop - vh;
+				endY = startY + distance;
+			};
+			const applyProgress = () => {
+				revealEl.style.setProperty('--p', String(clamp01((window.scrollY - startY) / (endY - startY))));
+			};
+			let ticking = false;
+			const requestApply = () => {
+				if (!ticking) {
+					ticking = true;
+					requestAnimationFrame(() => {
+						applyProgress();
+						ticking = false;
+					});
+				}
+			};
+			measure();
+			applyProgress();
+			window.addEventListener('scroll', requestApply, { passive: true });
+			window.addEventListener('resize', () => {
+				measure();
+				requestApply();
+			});
+		}
+	}
+
+	// Fade-up reveal for the slider card + plan cards
+	const revealTargets = [document.getElementById('pricing-card'), ...document.querySelectorAll('#plans-grid > *')].filter(
+		Boolean
+	);
+	if ('IntersectionObserver' in window) {
+		const observer = new IntersectionObserver(
+			(entries, obs) => {
+				for (const entry of entries) {
+					if (entry.isIntersecting) {
+						entry.target.toggleAttribute('data-visible', true);
+						obs.unobserve(entry.target);
+					}
+				}
+			},
+			{ threshold: 0.12 }
+		);
+		revealTargets.forEach((el) => observer.observe(el));
+	} else {
+		revealTargets.forEach((el) => el.toggleAttribute('data-visible', true));
+	}
+</script>

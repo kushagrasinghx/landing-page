@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../consts';
+import { getAllForms } from '../../lib/api';
+
+// Internal links from this listing to every /forms/[slug] page help search
+// engines discover and crawl each form, in addition to the sitemap.
+const forms = await getAllForms();
+---
+
+<BaseLayout title="Forms" description={`Browse all open forms on ${SITE.name}.`}>
+	<h1>Forms</h1>
+	<ul>
+		{
+			forms.map((form) => (
+				<li>
+					<a href={`/forms/${form.slug}`}>{form.title}</a>
+				</li>
+			))
+		}
+	</ul>
+</BaseLayout>

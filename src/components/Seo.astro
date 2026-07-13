@@ -1,0 +1,65 @@
+---
+import { SITE } from '../consts';
+
+interface Props {
+	title: string;
+	description: string;
+	/** Defaults to the current page URL. Set explicitly for paginated or query-string variants. */
+	canonicalUrl?: string | URL;
+	/** Relative or absolute path to the social preview image. Defaults to SITE.defaultOgImage. */
+	image?: string;
+	type?: 'website' | 'article';
+	noindex?: boolean;
+	publishedTime?: Date;
+	modifiedTime?: Date;
+	/** One or more schema.org JSON-LD objects to embed for this page. */
+	jsonLd?: Record<string, unknown> | Record<string, unknown>[];
+}
+
+const {
+	title,
+	description,
+	canonicalUrl = Astro.url,
+	image = SITE.defaultOgImage,
+	type = 'website',
+	noindex = false,
+	publishedTime,
+	modifiedTime,
+	jsonLd,
+} = Astro.props;
+
+const canonical = new URL(canonicalUrl, Astro.site).toString();
+const ogImage = new URL(image, Astro.site).toString();
+const pageTitle = title.includes(SITE.name) ? title : `${title} | ${SITE.name}`;
+const jsonLdEntries = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+---
+
+<title>{pageTitle}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+<meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow'} />
+
+<meta property="og:type" content={type} />
+<meta property="og:title" content={pageTitle} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={ogImage} />
+<meta property="og:site_name" content={SITE.name} />
+<meta property="og:locale" content={SITE.locale} />
+
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:site" content={SITE.twitterHandle} />
+<meta name="twitter:title" content={pageTitle} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImage} />
+
+{type === 'article' && publishedTime && (
+	<meta property="article:published_time" content={publishedTime.toISOString()} />
+)}
+{type === 'article' && modifiedTime && (
+	<meta property="article:modified_time" content={modifiedTime.toISOString()} />
+)}
+
+{jsonLdEntries.map((entry) => (
+	<script type="application/ld+json" set:html={JSON.stringify(entry)} is:inline />
+))}

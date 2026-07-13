@@ -1,0 +1,161 @@
+---
+interface Faq {
+	question: string;
+	answer: string;
+}
+
+interface Props {
+	eyebrow?: string;
+	title?: string;
+	contactHeading?: string;
+	contactCopy?: string;
+	contactHref?: string;
+	faqs?: Faq[];
+	defaultOpenIndex?: number;
+}
+
+const {
+	eyebrow = 'FAQ',
+	title = 'Frequently Asked Questions',
+	contactHeading = 'Still have a question?',
+	contactCopy = "We'll be happy to help you.",
+	contactHref = 'mailto:support@hiringforms.io',
+	faqs = [
+		{
+			question: 'What is Hiring Forms?',
+			answer:
+				'Hiring Forms is a platform for building branded job application forms, screening candidates with AI, and managing your hiring pipeline—all in one place.',
+		},
+		{
+			question: 'Can I manage candidates across multiple roles?',
+			answer:
+				"Yes! Hiring Forms includes a built-in candidate CRM, so you can track stages, profiles, notes, and comments for every role in one place—no more juggling separate spreadsheets per job.",
+		},
+		{
+			question: 'How does Hiring Forms automate screening?',
+			answer:
+				'Every application is scored, summarized, and checked against your knockout rules automatically, so you can rank and shortlist candidates in minutes instead of hours.',
+		},
+		{
+			question: 'Is my data secure with Hiring Forms?',
+			answer:
+				'Yes. Candidate and hiring data is encrypted in transit and at rest, with SSO and advanced security controls available on our Enterprise plan.',
+		},
+		{
+			question: 'What kind of support do you offer?',
+			answer:
+				'All plans include email support, with priority support on paid plans and a dedicated account manager for Pro and Enterprise customers.',
+		},
+	],
+	defaultOpenIndex = 1,
+} = Astro.props;
+
+const avatars = [
+	{ src: '/faq-avatar-1.jpg', alt: 'Hiring Forms team member' },
+	{ src: '/faq-avatar-2.jpg', alt: 'Hiring Forms team member' },
+	{ src: '/faq-avatar-3.jpg', alt: 'Hiring Forms team member' },
+];
+---
+
+<section id="faq" class="mx-auto max-w-[1200px] scroll-mt-24 px-5 py-20 sm:py-28">
+	<div class="grid grid-cols-1 gap-12 lg:grid-cols-[380px_1fr] lg:gap-16">
+		<!-- Left column: heading + contact -->
+		<div class="text-left">
+			<span class="mb-5 inline-flex items-center rounded-full border border-[#432348]/20 bg-white px-4 py-1.5 text-sm font-medium text-[#432348] shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+				{eyebrow}
+			</span>
+
+			<h2 class="mb-10 font-heading text-[clamp(2rem,4vw,2.75rem)] leading-[1.1] font-semibold tracking-[-0.03em] text-[#101011]">
+				{title}
+			</h2>
+
+			<h3 class="font-heading text-xl font-bold tracking-[-0.02em] text-[#101011]">{contactHeading}</h3>
+			<p class="mt-2 text-[#3d3d3d]">
+				<a href={contactHref} class="font-semibold text-[#101011] hover:underline">Contact us!</a> {contactCopy}
+			</p>
+
+			<div class="mt-6 flex -space-x-3">
+				{
+					avatars.map((avatar) => (
+						<img
+							src={avatar.src}
+							alt={avatar.alt}
+							width="48"
+							height="48"
+							class="h-12 w-12 rounded-full border-2 border-white object-cover shadow-sm"
+						/>
+					))
+				}
+			</div>
+		</div>
+
+		<!-- Right column: accordion -->
+		<div id="faq-accordion" class="flex flex-col gap-3">
+			{
+				faqs.map((faq, i) => (
+					<div
+						data-faq-item
+						class:list={['overflow-hidden rounded-[16px] bg-[#f5f5f6] transition-colors']}
+					>
+						<button
+							type="button"
+							data-faq-trigger
+							aria-expanded={i === defaultOpenIndex ? 'true' : 'false'}
+							class="flex w-full items-center justify-between gap-4 px-6 py-5 text-left"
+						>
+							<span class="font-heading text-lg font-semibold tracking-[-0.01em] text-[#101011]">{faq.question}</span>
+							<svg
+								data-faq-icon
+								class:list={['h-5 w-5 shrink-0 text-[#101011] transition-transform duration-200', i === defaultOpenIndex && 'rotate-45']}
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="2"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+							>
+								<path d="M12 5v14" />
+								<path d="M5 12h14" />
+							</svg>
+						</button>
+						<div
+							data-faq-panel
+							class:list={['grid transition-[grid-template-rows] duration-300 ease-out', i === defaultOpenIndex ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]']}
+						>
+							<div class="overflow-hidden">
+								<p class="px-6 pb-5 text-[#3d3d3d]">{faq.answer}</p>
+							</div>
+						</div>
+					</div>
+				))
+			}
+		</div>
+	</div>
+</section>
+
+<script>
+	const items = document.querySelectorAll('#faq-accordion [data-faq-item]');
+
+	items.forEach((item) => {
+		const trigger = item.querySelector('[data-faq-trigger]');
+		const panel = item.querySelector('[data-faq-panel]');
+		const icon = item.querySelector('[data-faq-icon]');
+
+		trigger?.addEventListener('click', () => {
+			const isOpen = trigger.getAttribute('aria-expanded') === 'true';
+
+			items.forEach((other) => {
+				if (other === item) return;
+				other.querySelector('[data-faq-trigger]')?.setAttribute('aria-expanded', 'false');
+				other.querySelector('[data-faq-panel]')?.classList.remove('grid-rows-[1fr]');
+				other.querySelector('[data-faq-panel]')?.classList.add('grid-rows-[0fr]');
+				other.querySelector('[data-faq-icon]')?.classList.remove('rotate-45');
+			});
+
+			trigger.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
+			panel?.classList.toggle('grid-rows-[1fr]', !isOpen);
+			panel?.classList.toggle('grid-rows-[0fr]', isOpen);
+			icon?.classList.toggle('rotate-45', !isOpen);
+		});
+	});
+</script>

@@ -1,0 +1,132 @@
+---
+import { BTN_BASE, BTN_GRAY } from '../lib/button-styles';
+
+interface Props {
+	avatarSrc?: string;
+	name?: string;
+	designation?: string;
+	quote?: string;
+	demoCta?: { label: string; href: string };
+}
+
+const {
+	avatarSrc = '/testimonial-avatar.jpg',
+	name = 'Sarah Chen',
+	designation = 'Head of Talent',
+	quote = 'The biggest upgrade wasn\'t the form—it was the follow-through. Candidates stayed in the loop, and our process looked more professional.',
+	demoCta = { label: 'Book a Demo', href: 'https://cal.com/rohanganatra/hiringforms' },
+} = Astro.props;
+
+const words = quote.split(' ');
+
+let charIndex = 0;
+const wordChars = words.map((word) => {
+	const chars = word.split('').map((char) => ({ char, index: charIndex++ }));
+	charIndex += 1; // account for the space after this word
+	return chars;
+});
+const totalChars = quote.length;
+---
+
+<section class="relative mt-20 overflow-hidden rounded-[16px] border-[8px] border-white bg-black px-4 py-24 sm:mt-28 sm:rounded-[28px] sm:border-[15px] sm:px-5 sm:py-36">
+	<div class="relative z-10 mx-auto flex max-w-[800px] flex-col items-start text-left">
+		<div class="mb-8 flex items-center gap-3">
+			<img src={avatarSrc} alt={name} class="h-14 w-14 rounded-full object-cover" width="112" height="112" />
+			<div>
+				<div class="font-heading text-base font-semibold text-white">{name}</div>
+				<div class="text-sm text-white/60">{designation}</div>
+			</div>
+		</div>
+
+		<div id="testimonial-reveal-wrapper" class="w-full">
+			<p id="testimonial-reveal" style={`--n:${totalChars}`} class="mb-10 text-[clamp(1.75rem,3.2vw,2.75rem)] font-medium leading-[1.3] text-white/90">
+				{
+					wordChars.map((chars, wi) => (
+						<>
+							<span class="inline-block whitespace-nowrap">
+								{
+									chars.map(({ char, index }) => (
+										<span style={`--wi:${index}`} class="reveal-word inline-block motion-reduce:opacity-100 motion-reduce:blur-none">
+											{char}
+										</span>
+									))
+								}
+							</span>
+							{wi < wordChars.length - 1 ? ' ' : ''}
+						</>
+					))
+				}
+			</p>
+		</div>
+
+		<a
+			id="testimonial-cta"
+			class={`${BTN_BASE} ${BTN_GRAY} h-[60px] px-12 text-lg opacity-[var(--bp,0)] [transform:translateY(calc(16px*(1-var(--bp,0))))] motion-reduce:opacity-100 motion-reduce:[transform:none]`}
+			href={demoCta.href}
+			target="_blank"
+			rel="noopener noreferrer"
+		>
+			{demoCta.label}
+		</a>
+	</div>
+</section>
+
+<script>
+	const wrapperEl = document.getElementById('testimonial-reveal-wrapper');
+	const revealEl = document.getElementById('testimonial-reveal');
+	const ctaEl = document.getElementById('testimonial-cta');
+
+	if (wrapperEl && revealEl) {
+		const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+		if (prefersReducedMotion) {
+			revealEl.style.setProperty('--p', '1');
+			ctaEl?.style.setProperty('--bp', '1');
+		} else {
+			const SCROLL_DISTANCE_MULTIPLIER = 3;
+
+			// How much additional scroll (px) after the text finishes before
+			// the CTA button finishes fading/sliding in.
+			const CTA_REVEAL_DISTANCE = 200;
+
+			let startY = 0;
+			let endY = 1;
+
+			const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+
+			const measure = () => {
+				const rect = wrapperEl.getBoundingClientRect();
+				const absoluteTop = rect.top + window.scrollY;
+				const vh = window.innerHeight;
+				const distance = rect.height * SCROLL_DISTANCE_MULTIPLIER;
+				startY = absoluteTop - vh;
+				endY = startY + distance;
+			};
+
+			const applyProgress = () => {
+				const scrollY = window.scrollY;
+				revealEl.style.setProperty('--p', String(clamp01((scrollY - startY) / (endY - startY))));
+				ctaEl?.style.setProperty('--bp', String(clamp01((scrollY - endY) / CTA_REVEAL_DISTANCE)));
+			};
+
+			let ticking = false;
+			const requestApply = () => {
+				if (!ticking) {
+					ticking = true;
+					requestAnimationFrame(() => {
+						applyProgress();
+						ticking = false;
+					});
+				}
+			};
+
+			measure();
+			applyProgress();
+			window.addEventListener('scroll', requestApply, { passive: true });
+			window.addEventListener('resize', () => {
+				measure();
+				requestApply();
+			});
+		}
+	}
+</script>

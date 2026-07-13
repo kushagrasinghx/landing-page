@@ -1,0 +1,144 @@
+---
+import { BTN_BASE, BTN_PRIMARY, BTN_GRAY } from '../lib/button-styles';
+
+interface Props {
+	badgeTag?: string;
+	badgeText?: string;
+	title?: string;
+	subtitle?: string;
+	primaryCta?: { label: string; href: string };
+	secondaryCta?: { label: string; href: string };
+	image: { src: string; alt: string };
+}
+
+const {
+	badgeTag = 'New',
+	badgeText = 'Referrals with LinkedIn verification',
+	title = 'Built for hiring, not surveys.',
+	subtitle = 'Publish job listings, capture applicants, and screen with AI in minutes—so you spend time interviewing, not sorting.',
+	primaryCta = { label: 'Get Started for Free', href: 'https://app.hiringforms.io' },
+	secondaryCta = { label: 'Book a Demo', href: 'https://cal.com/rohanganatra/hiringforms' },
+	image,
+} = Astro.props;
+
+const titleWords = title.split(' ');
+const subtitleWords = subtitle.split(' ');
+
+const WORD_STEP_DURATION_MS = 350;
+const TITLE_WORD_DELAY_MS = 200;
+const TITLE_TOTAL_MS = (titleWords.length - 1) * TITLE_WORD_DELAY_MS + WORD_STEP_DURATION_MS;
+
+const SUBTITLE_WORD_DELAY_MS = 50;
+const SUBTITLE_START_MS = TITLE_TOTAL_MS + 150;
+const SUBTITLE_TOTAL_MS = SUBTITLE_START_MS + (subtitleWords.length - 1) * SUBTITLE_WORD_DELAY_MS + WORD_STEP_DURATION_MS;
+
+const CTAS_START_MS = SUBTITLE_TOTAL_MS + 150;
+---
+
+<section
+	id="hero"
+	class="relative overflow-hidden rounded-[16px] border-[8px] border-white bg-[linear-gradient(180deg,#1b1330,#2a1b45_55%,#120e22)] px-4 pt-[120px] pb-14 sm:rounded-[28px] sm:border-[15px] sm:px-5 sm:pt-[150px] sm:pb-20"
+>
+	<video class="absolute inset-0 z-0 h-full w-full object-cover" autoplay muted loop playsinline preload="auto">
+		<source src="/hero-bg.mp4" type="video/mp4" />
+	</video>
+	<div class="absolute inset-0 z-[1] backdrop-blur-[5px]" aria-hidden="true"></div>
+
+	<div class="relative z-10 mx-auto flex max-w-[1200px] flex-col items-center text-center">
+		<div class="mb-7 inline-flex items-center rounded-full border border-black/[0.06] bg-white p-1 shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
+			<span class="rounded-full bg-[#101011] px-3 py-1 text-[13px] font-medium text-white">{badgeTag}</span>
+			<span class="px-2 text-[13px] font-medium text-[#3d3d3d]">{badgeText}</span>
+		</div>
+
+		<h1
+			id="hero-title"
+			class="group mb-[22px] flex max-w-[800px] flex-wrap justify-center gap-x-[0.28em] gap-y-1 font-heading text-[clamp(2.5rem,5vw,5.625rem)] font-semibold leading-[0.85] tracking-[-0.04em] text-[#101011]"
+		>
+			{
+				titleWords.map((word, i) => (
+					<span
+						class="inline-block -translate-y-4 opacity-0 blur-[10px] transition-[opacity,filter,transform] duration-[350ms] ease-out group-data-[visible]:translate-y-0 group-data-[visible]:opacity-100 group-data-[visible]:blur-none motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:blur-none motion-reduce:transition-none"
+						style={`transition-delay:${i * TITLE_WORD_DELAY_MS}ms`}
+					>
+						{word}
+					</span>
+				))
+			}
+		</h1>
+		<p
+			id="hero-subtitle"
+			class="group mb-10 flex max-w-[600px] flex-wrap justify-center gap-x-[0.3em] gap-y-1 text-[clamp(1.05rem,1.6vw,1.2rem)] leading-[1.65] text-[#3d3d3d]"
+		>
+			{
+				subtitleWords.map((word, i) => (
+					<span
+						class="inline-block -translate-y-2 opacity-0 blur-[8px] transition-[opacity,filter,transform] duration-[350ms] ease-out group-data-[visible]:translate-y-0 group-data-[visible]:opacity-100 group-data-[visible]:blur-none motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:blur-none motion-reduce:transition-none"
+						style={`transition-delay:${SUBTITLE_START_MS + i * SUBTITLE_WORD_DELAY_MS}ms`}
+					>
+						{word}
+					</span>
+				))
+			}
+		</p>
+
+		<div id="hero-ctas" class="group mb-[72px] flex flex-wrap justify-center gap-4">
+			<a
+				class={`${BTN_BASE} ${BTN_PRIMARY} h-[60px] py-2 pr-2.5 pl-10 text-lg -translate-y-3 opacity-0 blur-[6px] transition-[opacity,filter,transform] duration-[350ms] ease-out group-data-[visible]:translate-y-0 group-data-[visible]:opacity-100 group-data-[visible]:blur-none motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:blur-none motion-reduce:transition-none`}
+				style={`transition-delay:${CTAS_START_MS}ms`}
+				href={primaryCta.href}
+				target="_blank"
+				rel="noopener noreferrer"
+			>
+				{primaryCta.label}
+				<span class="ml-4 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white shadow-sm" aria-hidden="true">
+					<svg class="h-5 w-5 text-[#2e1631]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+						<path d="M5 12h14" />
+						<path d="M12 5l7 7-7 7" />
+					</svg>
+				</span>
+			</a>
+			<a
+				class={`${BTN_BASE} ${BTN_GRAY} h-[60px] px-12 text-lg -translate-y-3 opacity-0 blur-[6px] transition-[opacity,filter,transform] duration-[350ms] ease-out group-data-[visible]:translate-y-0 group-data-[visible]:opacity-100 group-data-[visible]:blur-none motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:blur-none motion-reduce:transition-none`}
+				style={`transition-delay:${CTAS_START_MS + 120}ms`}
+				href={secondaryCta.href}
+				target="_blank"
+				rel="noopener noreferrer"
+			>
+				{secondaryCta.label}
+			</a>
+		</div>
+
+		<div class="w-full max-w-[1100px] overflow-hidden rounded-[16px] border-[4px] border-white/35 shadow-[0_30px_80px_rgba(0,0,0,0.45)] sm:rounded-[24px] sm:border-[5px]">
+			<img class="block h-auto w-full" src={image.src} alt={image.alt} width="1440" height="900" />
+		</div>
+	</div>
+</section>
+
+<script>
+	const titleEl = document.getElementById('hero-title');
+	const subtitleEl = document.getElementById('hero-subtitle');
+	const ctasEl = document.getElementById('hero-ctas');
+
+	const reveal = () => {
+		titleEl?.toggleAttribute('data-visible', true);
+		subtitleEl?.toggleAttribute('data-visible', true);
+		ctasEl?.toggleAttribute('data-visible', true);
+	};
+
+	if (titleEl && 'IntersectionObserver' in window) {
+		const observer = new IntersectionObserver(
+			(entries, obs) => {
+				for (const entry of entries) {
+					if (entry.isIntersecting) {
+						reveal();
+						obs.unobserve(entry.target);
+					}
+				}
+			},
+			{ threshold: 0.1 }
+		);
+		observer.observe(titleEl);
+	} else {
+		reveal();
+	}
+</script>

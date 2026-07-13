@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getAllForms } from '../../lib/api';
+
+// Pre-rendered at build time (SSG) so every form gets fully static, fast,
+// crawlable HTML — the best default for SEO. If forms need to appear
+// on-site without a rebuild (e.g. real-time creation), switch this route to
+// on-demand rendering instead: add `export const prerender = false;` and a
+// server adapter (@astrojs/node, @astrojs/vercel, etc), then fetch the form
+// directly in the page body using Astro.params.slug.
+export async function getStaticPaths() {
+	const forms = await getAllForms();
+	return forms.map((form) => ({
+		params: { slug: form.slug },
+		props: { form },
+	}));
+}
+
+const { form } = Astro.props;
+
+// TODO: once the API exposes structured job fields (company, location,
+// employmentType, datePosted, validThrough), swap this for schema.org
+// JobPosting — it unlocks Google for Jobs rich results, which matters a lot
+// for a hiring-forms product. Keeping WebPage for now since guessing at
+// JobPosting's required fields would produce invalid structured data.
+const jsonLd = {
+	'@context': 'https://schema.org',
+	'@type': 'WebPage',
+	name: form.title,
+	description: form.description,
+	dateModified: form.updatedAt,
+};
+---
+
+<BaseLayout title={form.title} description={form.description} jsonLd={jsonLd}>
+	<h1>{form.title}</h1>
+	<p>{form.description}</p>
+	<!-- Form UI renders here once the builder is ready. -->
+</BaseLayout>

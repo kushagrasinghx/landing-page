@@ -1,0 +1,88 @@
+@import 'tailwindcss';
+
+@layer base {
+	/* `w-screen` (100vw) full-bleed elements (e.g. ToolkitSection's bottom
+	   gradient) are wider than the visible viewport by the scrollbar's width,
+	   which otherwise introduces a horizontal scrollbar. */
+	html,
+	body {
+		overflow-x: hidden;
+	}
+}
+
+@theme {
+	--color-ink: #101011;
+	--color-ink-soft: #3d3d3d;
+	--color-hero-from: #1b1330;
+	--color-hero-via: #2a1b45;
+	--color-hero-to: #120e22;
+	--color-accent: #7c5cff;
+	--color-accent-2: #ff6fb0;
+
+	--font-body:
+		'Switzer', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+	--font-heading: 'Inter Tight', 'Inter Display', sans-serif;
+}
+
+@layer components {
+	/* Per-word scroll-reveal opacity/blur, driven by --p (0-1 scroll progress)
+	   set via JS on the containing element; --n and --wi are set per-word
+	   inline (word count and word index). See ToolkitSection.astro. */
+	.reveal-word {
+		--lp: max(0, min(1, calc(var(--p, 0) * var(--n) - var(--wi))));
+		opacity: calc(0.1 + 0.9 * var(--lp));
+		filter: blur(calc(4px * (1 - var(--lp))));
+	}
+
+	/* Pricing slider. Filled portion of the track is driven by --fill (a %),
+	   set via JS on each input. See PricingSection.astro. */
+	.pricing-slider {
+		-webkit-appearance: none;
+		appearance: none;
+		width: 100%;
+		background: transparent;
+		cursor: pointer;
+	}
+	.pricing-slider::-webkit-slider-runnable-track {
+		height: 6px;
+		border-radius: 999px;
+		background: linear-gradient(to right, #432348 var(--fill, 30%), #e6e6e6 var(--fill, 30%));
+	}
+	.pricing-slider::-webkit-slider-thumb {
+		-webkit-appearance: none;
+		appearance: none;
+		height: 22px;
+		width: 22px;
+		margin-top: -8px;
+		border-radius: 999px;
+		background: #fff;
+		border: 2px solid #432348;
+		box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+		transition: transform 0.15s ease;
+	}
+	.pricing-slider:active::-webkit-slider-thumb {
+		transform: scale(1.1);
+	}
+	.pricing-slider::-moz-range-track {
+		height: 6px;
+		border-radius: 999px;
+		background: #e6e6e6;
+	}
+	.pricing-slider::-moz-range-progress {
+		height: 6px;
+		border-radius: 999px;
+		background: #432348;
+	}
+	.pricing-slider::-moz-range-thumb {
+		height: 22px;
+		width: 22px;
+		border: 2px solid #432348;
+		border-radius: 999px;
+		background: #fff;
+		box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+	}
+	.pricing-slider:focus-visible::-webkit-slider-thumb {
+		outline: 2px solid #432348;
+		outline-offset: 2px;
+	}
+}

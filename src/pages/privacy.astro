@@ -1,0 +1,204 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const title = 'Privacy Policy — Hiring Forms';
+const description =
+	'Learn how Hiring Forms protects your data. Our privacy policy explains data collection, usage, and security for hiring teams and job applicants.';
+---
+
+<BaseLayout title={title} description={description}>
+	<section class="mx-auto max-w-[820px] px-5 pt-[140px] pb-24">
+		<header>
+			<h1 class="font-heading text-[clamp(2.25rem,5vw,3.25rem)] leading-[1.05] font-semibold tracking-[-0.04em] text-[#101011]">
+				Privacy Policy
+			</h1>
+			<p class="mt-4 text-sm text-[#9a9a9a]">Last updated: January 1, 2026</p>
+		</header>
+
+		<div class="mt-10 space-y-10 text-[15px] leading-[1.75] text-[#3d3d3d]">
+			<div class="space-y-4">
+				<p>
+					Hiringforms ("we", "us", "our") is operated by Nextfront Technologies Pvt Ltd, Bengaluru, India. This
+					Privacy Policy explains how we collect, use, and protect personal data when you use our platform for
+					creating hiring forms, collecting applications, and managing hiring workflows.
+				</p>
+				<p>Contact: <a class="text-[#7c5cff] hover:underline" href="mailto:support@hiringforms.io">support@hiringforms.io</a></p>
+			</div>
+
+			<div>
+				<h2 class="mb-3 font-heading text-[1.5rem] font-semibold tracking-[-0.02em] text-[#101011]">1. Who This Policy Applies To</h2>
+				<ul class="list-disc space-y-2 pl-5">
+					<li><strong class="font-semibold text-[#101011]">Customers</strong> — employers, recruiters, and hiring teams who use Hiringforms to create forms and manage applicants.</li>
+					<li><strong class="font-semibold text-[#101011]">Applicants</strong> — candidates who submit information via a Hiringforms-powered application form.</li>
+					<li><strong class="font-semibold text-[#101011]">Visitors</strong> — anyone who visits our website.</li>
+				</ul>
+				<h3 class="mt-5 mb-1 font-semibold text-[#101011]">Controller vs. Processor</h3>
+				<p>
+					For Applicant data submitted through a Customer's form, the Customer is the data controller and Hiringforms
+					acts as a data processor. Customers determine what information to collect and how to use it. Applicants
+					should contact the hiring company directly for access, correction, or deletion requests.
+				</p>
+			</div>
+
+			<div>
+				<h2 class="mb-3 font-heading text-[1.5rem] font-semibold tracking-[-0.02em] text-[#101011]">2. Information We Collect</h2>
+				<h3 class="mt-4 mb-1 font-semibold text-[#101011]">From Customers</h3>
+				<ul class="list-disc space-y-2 pl-5">
+					<li>Account information: name, email, login credentials</li>
+					<li>Company/workspace information and settings</li>
+					<li>Billing metadata (payments processed by our payment provider)</li>
+					<li>Support communications</li>
+				</ul>
+				<h3 class="mt-4 mb-1 font-semibold text-[#101011]">From Applicants (via Customer forms)</h3>
+				<ul class="list-disc space-y-2 pl-5">
+					<li>Contact details: name, email, phone, location</li>
+					<li>Resume/CV, attachments, portfolio links</li>
+					<li>Education, employment history, skills</li>
+					<li>Responses to screening questions configured by the Customer</li>
+				</ul>
+				<h3 class="mt-4 mb-1 font-semibold text-[#101011]">Identity Verification (if enabled)</h3>
+				<p>
+					If a Customer enables identity verification, Applicants may be asked to provide government-issued ID
+					details, images, and/or selfie/liveness checks. This verification is performed by our authorized identity
+					verification partner. We may receive and store verification results, status, and related identity data.
+					Our partner's handling of data is governed by their own privacy policy.
+				</p>
+				<h3 class="mt-4 mb-1 font-semibold text-[#101011]">Google Integrations</h3>
+				<p>
+					If a Customer connects Google integrations to import forms, we access and store the data the Customer
+					authorizes (form metadata, responses, uploaded files). This is a one-time import initiated by the
+					Customer. Our use of Google API data complies with the
+					<a class="text-[#7c5cff] hover:underline" href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener noreferrer">Google API Services User Data Policy</a>, including Limited Use requirements.
+				</p>
+				<h3 class="mt-4 mb-1 font-semibold text-[#101011]">Automatically Collected</h3>
+				<ul class="list-disc space-y-2 pl-5">
+					<li>IP address, browser/device type, operating system</li>
+					<li>Usage activity and log data</li>
+					<li>Cookies (essential and analytics)</li>
+				</ul>
+			</div>
+
+			<div>
+				<h2 class="mb-3 font-heading text-[1.5rem] font-semibold tracking-[-0.02em] text-[#101011]">3. How We Use Information</h2>
+				<ul class="list-disc space-y-2 pl-5">
+					<li>Provide and operate the platform</li>
+					<li>Process applications and power AI features (see Section 4)</li>
+					<li>Run identity verification workflows where enabled</li>
+					<li>Secure the platform and prevent fraud</li>
+					<li>Provide customer support and service communications</li>
+					<li>Inform Customers about other products and services offered by Nextfront Technologies Pvt Ltd that may be relevant to them</li>
+					<li>Comply with legal obligations</li>
+				</ul>
+				<p class="mt-3">We do not sell personal data. We do not use Applicant data to advertise to Applicants.</p>
+			</div>
+
+			<div>
+				<h2 class="mb-3 font-heading text-[1.5rem] font-semibold tracking-[-0.02em] text-[#101011]">4. AI-Based Processing</h2>
+				<p>Hiringforms uses automated systems (including AI/ML) to help Customers process applications:</p>
+				<ul class="mt-2 list-disc space-y-2 pl-5">
+					<li>Extracting structured data from resumes and form responses</li>
+					<li>Generating summaries of applicant profiles</li>
+					<li>Matching applicants to job requirements</li>
+					<li>Producing scores, rankings, or recommendations</li>
+				</ul>
+				<h3 class="mt-4 mb-1 font-semibold text-[#101011]">Important:</h3>
+				<ul class="list-disc space-y-2 pl-5">
+					<li>AI outputs are decision-support tools. They may be inaccurate or incomplete.</li>
+					<li>Customers are responsible for final hiring decisions and compliance with applicable laws.</li>
+					<li>Where required by law, Applicants may have rights related to automated processing (including requesting human review). Such requests should be directed to the Customer.</li>
+				</ul>
+			</div>
+
+			<div>
+				<h2 class="mb-3 font-heading text-[1.5rem] font-semibold tracking-[-0.02em] text-[#101011]">5. How We Share Information</h2>
+				<ul class="list-disc space-y-2 pl-5">
+					<li><strong class="font-semibold text-[#101011]">With Customers:</strong> Applicant data is shared with the Customer who owns the form and their authorized team members.</li>
+					<li><strong class="font-semibold text-[#101011]">Service Providers:</strong> We work with trusted third-party vendors to operate our platform. These include cloud infrastructure providers (e.g., Microsoft Azure), payment processors, identity verification services, and other tools that help us deliver and improve our services. These providers process data only on our behalf to protect your information.</li>
+					<li><strong class="font-semibold text-[#101011]">Legal &amp; Safety:</strong> We may disclose data if required by law or to protect rights, safety, and security.</li>
+					<li><strong class="font-semibold text-[#101011]">Business Transfers:</strong> In the event of a merger, acquisition, or asset sale, data may be transferred subject to appropriate protections.</li>
+				</ul>
+				<p class="mt-3">We do not share personal data with third parties for their own marketing purposes.</p>
+			</div>
+
+			<div>
+				<h2 class="mb-3 font-heading text-[1.5rem] font-semibold tracking-[-0.02em] text-[#101011]">6. Data Retention</h2>
+				<ul class="list-disc space-y-2 pl-5">
+					<li><strong class="font-semibold text-[#101011]">Customer accounts:</strong> Data retained while account is active, plus 90 days after account deletion to allow for recovery.</li>
+					<li><strong class="font-semibold text-[#101011]">Applicant data:</strong> Retained as long as the Customer maintains their account, unless the Customer deletes it earlier.</li>
+					<li><strong class="font-semibold text-[#101011]">Identity verification data:</strong> Retained for up to 12 months from verification, unless a longer period is required by law or the Customer requests earlier deletion.</li>
+					<li><strong class="font-semibold text-[#101011]">Backups:</strong> Deleted data may persist in backups for a limited period until overwritten.</li>
+				</ul>
+			</div>
+
+			<div>
+				<h2 class="mb-3 font-heading text-[1.5rem] font-semibold tracking-[-0.02em] text-[#101011]">7. Security</h2>
+				<p>
+					The security of your personal data is important to us. We implement and maintain reasonable administrative,
+					technical, and organizational safeguards designed to protect your information. These measures include
+					encryption of data in transit, access controls, regular security assessments, and monitoring for suspicious
+					activity. We also ensure our service providers meet appropriate security standards. We are committed to
+					protecting your data, though no security measures can provide absolute protection.
+				</p>
+			</div>
+
+			<div>
+				<h2 class="mb-3 font-heading text-[1.5rem] font-semibold tracking-[-0.02em] text-[#101011]">8. International Data Transfers</h2>
+				<p>
+					We may store and process data in countries other than where you are located (including where our
+					infrastructure and service providers operate). Where required by applicable law, we use appropriate
+					safeguards for cross-border transfers.
+				</p>
+			</div>
+
+			<div>
+				<h2 class="mb-3 font-heading text-[1.5rem] font-semibold tracking-[-0.02em] text-[#101011]">9. Cookies</h2>
+				<p>
+					We use cookies for authentication, security, and analytics. You can control cookies through your browser
+					settings. Some cookies are necessary for the platform to function.
+				</p>
+			</div>
+
+			<div>
+				<h2 class="mb-3 font-heading text-[1.5rem] font-semibold tracking-[-0.02em] text-[#101011]">10. Your Rights</h2>
+				<h3 class="mt-4 mb-1 font-semibold text-[#101011]">For Applicants</h3>
+				<p>
+					The Customer (the company you applied to) controls your application data. To access, correct, delete, or
+					export your data, contact the hiring company directly.
+				</p>
+				<h3 class="mt-4 mb-1 font-semibold text-[#101011]">For Customers</h3>
+				<p>
+					Depending on your location, you may have rights to access, correct, delete, or export your account data,
+					and to object to or restrict certain processing. To exercise these rights or delete your account, contact
+					<a class="text-[#7c5cff] hover:underline" href="mailto:support@hiringforms.io">support@hiringforms.io</a>.
+				</p>
+			</div>
+
+			<div>
+				<h2 class="mb-3 font-heading text-[1.5rem] font-semibold tracking-[-0.02em] text-[#101011]">11. Children's Privacy</h2>
+				<p>
+					Hiringforms is not intended for individuals under 18. We do not knowingly collect personal data from minors.
+					If we become aware that we have collected data from someone under 18, we will take steps to delete it in
+					accordance with applicable law.
+				</p>
+			</div>
+
+			<div>
+				<h2 class="mb-3 font-heading text-[1.5rem] font-semibold tracking-[-0.02em] text-[#101011]">12. Changes to This Policy</h2>
+				<p>
+					We may update this Privacy Policy from time to time. If changes are material, we will notify Customers via
+					email or through the platform. The "Last Updated" date reflects the current version.
+				</p>
+			</div>
+
+			<div>
+				<h2 class="mb-3 font-heading text-[1.5rem] font-semibold tracking-[-0.02em] text-[#101011]">13. Contact Us</h2>
+				<p class="leading-[1.9]">
+					<strong class="font-semibold text-[#101011]">Nextfront Technologies Pvt Ltd</strong><br />
+					WeWork Prestige Atlanta, Koramangala<br />
+					Bengaluru, Karnataka, India<br />
+					Email: <a class="text-[#7c5cff] hover:underline" href="mailto:support@hiringforms.io">support@hiringforms.io</a>
+				</p>
+			</div>
+		</div>
+	</section>
+</BaseLayout>

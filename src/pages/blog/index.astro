@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../consts';
+---
+
+<BaseLayout title="Blog — Coming Soon" description={`Articles and updates from ${SITE.name}, coming soon.`}>
+	<section class="mx-auto flex min-h-[70vh] max-w-[1200px] flex-col items-center justify-center px-5 pt-[160px] pb-24 text-center">
+		<span class="mb-6 inline-flex items-center gap-2 rounded-full border border-black/[0.08] bg-white px-4 py-1.5 text-[13px] font-medium text-[#3d3d3d] shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
+			<span class="h-2 w-2 rounded-full bg-[#7c5cff]"></span>
+			Blog
+		</span>
+		<h1 class="mb-5 font-heading text-[clamp(2.5rem,6vw,4.5rem)] leading-[0.95] font-semibold tracking-[-0.04em] text-[#101011]">
+			Coming soon.
+		</h1>
+		<p class="max-w-[520px] text-[clamp(1.05rem,1.8vw,1.25rem)] leading-[1.6] text-[#3d3d3d]">
+			We're putting together hiring playbooks, product updates, and lessons from teams
+			building better hiring workflows. Check back shortly.
+		</p>
+		<a
+			href="/"
+			class="mt-10 text-[15px] font-medium text-[#7c5cff] transition-colors hover:text-[#5a3fe0]"
+		>
+			← Back to home
+		</a>
+	</section>
+</BaseLayout>

@@ -1,0 +1,92 @@
+---
+import { BTN_BASE, BTN_PRIMARY, BTN_GRAY } from '../lib/button-styles';
+
+interface Props {
+	title?: string;
+	subtitle?: string;
+	primaryCta?: { label: string; href: string };
+	secondaryCta?: { label: string; href: string };
+	microcopy?: string;
+}
+
+const {
+	title = 'Make your next hire feel effortless.',
+	subtitle = "Start with one role. Share a link. Keep every applicant and referral organized in a candidate CRM your team can actually collaborate in—then use AI screening when you're ready.",
+	primaryCta = { label: 'Get Started for Free', href: 'https://app.hiringforms.io' },
+	secondaryCta = { label: 'Book a Demo', href: 'https://cal.com/rohanganatra/hiringforms' },
+	microcopy = 'No credit card required. Includes 25 free AI screening credits at signup.',
+} = Astro.props;
+---
+
+<section
+	id="cta"
+	class="bg-[linear-gradient(180deg,#fffbf7_0%,#dabddd_100%)] px-5 pt-16 pb-20 sm:pt-24 sm:pb-28"
+>
+	<div id="cta-inner" class="group mx-auto flex max-w-[768px] flex-col items-center text-center">
+		<h2
+			class="mb-6 font-heading text-[clamp(2rem,4vw,3rem)] leading-[1.1] font-bold tracking-[-0.04em] text-[#101011] -translate-y-4 opacity-0 blur-[8px] transition-[opacity,filter,transform] duration-[400ms] ease-out group-data-[visible]:translate-y-0 group-data-[visible]:opacity-100 group-data-[visible]:blur-none motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:blur-none motion-reduce:transition-none"
+		>
+			{title}
+		</h2>
+		<p
+			class="mb-10 max-w-[640px] text-[clamp(1.1rem,2vw,1.25rem)] leading-[1.7] text-[#6b6b6b] -translate-y-3 opacity-0 blur-[6px] transition-[opacity,filter,transform] duration-[400ms] ease-out group-data-[visible]:translate-y-0 group-data-[visible]:opacity-100 group-data-[visible]:blur-none motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:blur-none motion-reduce:transition-none"
+			style="transition-delay:120ms"
+		>
+			{subtitle}
+		</p>
+
+		<div class="mb-6 flex flex-col items-center justify-center gap-5 sm:flex-row">
+			<a
+				class={`${BTN_PRIMARY} ${BTN_BASE} h-[60px] py-2 pr-2.5 pl-10 text-lg -translate-y-3 opacity-0 blur-[6px] transition-[opacity,filter,transform] duration-[400ms] ease-out group-data-[visible]:translate-y-0 group-data-[visible]:opacity-100 group-data-[visible]:blur-none motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:blur-none motion-reduce:transition-none`}
+				style="transition-delay:240ms"
+				href={primaryCta.href}
+				target="_blank"
+				rel="noopener noreferrer"
+			>
+				{primaryCta.label}
+				<span class="ml-4 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white shadow-sm" aria-hidden="true">
+					<svg class="h-5 w-5 text-[#2e1631]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+						<path d="M5 12h14" />
+						<path d="M12 5l7 7-7 7" />
+					</svg>
+				</span>
+			</a>
+			<a
+				class={`${BTN_GRAY} ${BTN_BASE} h-[60px] px-12 text-lg -translate-y-3 opacity-0 blur-[6px] transition-[opacity,filter,transform] duration-[400ms] ease-out group-data-[visible]:translate-y-0 group-data-[visible]:opacity-100 group-data-[visible]:blur-none motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:blur-none motion-reduce:transition-none`}
+				style="transition-delay:360ms"
+				href={secondaryCta.href}
+				target="_blank"
+				rel="noopener noreferrer"
+			>
+				{secondaryCta.label}
+			</a>
+		</div>
+
+		<p
+			class="text-base text-[#282828] -translate-y-2 opacity-0 blur-[4px] transition-[opacity,filter,transform] duration-[400ms] ease-out group-data-[visible]:translate-y-0 group-data-[visible]:opacity-50 group-data-[visible]:blur-none motion-reduce:translate-y-0 motion-reduce:opacity-50 motion-reduce:blur-none motion-reduce:transition-none"
+			style="transition-delay:480ms"
+		>
+			{microcopy}
+		</p>
+	</div>
+</section>
+
+<script>
+	const el = document.getElementById('cta-inner');
+	if (el && 'IntersectionObserver' in window) {
+		const observer = new IntersectionObserver(
+			(entries, obs) => {
+				for (const entry of entries) {
+					if (entry.isIntersecting) {
+						entry.target.toggleAttribute('data-visible', true);
+						obs.unobserve(entry.target);
+					}
+				}
+			},
+			{ threshold: 0.2 }
+		);
+		observer.observe(el);
+	} else {
+		el?.toggleAttribute('data-visible', true);
+	}
+</script>

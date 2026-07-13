@@ -1,0 +1,199 @@
+---
+interface Feature {
+	title: string;
+	description: string;
+	href?: string;
+}
+
+interface Props {
+	heading?: string;
+	subtitle?: string;
+	features?: Feature[];
+}
+
+const {
+	heading = 'Simplify your hiring workflow',
+	subtitle = 'Everything you need to publish roles, screen applicants, and hire—without the busywork.',
+	features = [
+		{
+			title: 'Branded hiring forms',
+			description:
+				'Publish a clean careers page with multiple roles, customize branding, and collect structured applications that are easy to review.',
+		},
+		{
+			title: 'Automated candidate updates',
+			description: 'Send status updates using templates and keep every conversation tied to the role and candidate.',
+		},
+		{
+			title: 'AI screening',
+			description:
+				'Screen candidates in minutes with score, summary, and knockout-rule checks—then rank and shortlist using the rules you set.',
+		},
+		{
+			title: 'Candidate CRM',
+			description:
+				"Manage candidates across roles in one place—stages, profiles, notes, and comments—so you're not maintaining multiple sheets per job.",
+		},
+	],
+} = Astro.props;
+
+// Scroll-reveal subtitle (same mechanism as section 2).
+const words = subtitle.split(' ');
+let charIndex = 0;
+const wordChars = words.map((word) => {
+	const chars = word.split('').map((char) => ({ char, index: charIndex++ }));
+	charIndex += 1; // account for the space after this word
+	return chars;
+});
+const totalChars = subtitle.length;
+
+// Distinct soft tints for each card's preview area.
+const tints = [
+	'from-[#eef0f7] to-[#f4f2fb]',
+	'from-[#fdf1f5] to-[#faf0f6]',
+	'from-[#edf7f4] to-[#f0f9f3]',
+	'from-[#fbf5ec] to-[#fdf3e9]',
+];
+
+// Zigzag widths: card 1 & 4 wide (7 cols), card 2 & 3 narrow (5 cols).
+const spans = ['md:col-span-7', 'md:col-span-5', 'md:col-span-5', 'md:col-span-7'];
+---
+
+<section id="features" class="mx-auto max-w-[1200px] scroll-mt-24 px-5 py-20 sm:py-28">
+	<!-- Header — matches section 2 (left-aligned heading + scroll-reveal subtitle) -->
+	<div class="mb-12 max-w-[720px] text-left">
+		<h2 class="mb-6 font-heading text-[clamp(2rem,4vw,3rem)] leading-[1.1] font-semibold tracking-[-0.03em] text-[#101011]">
+			{heading}
+		</h2>
+		<div id="features-subtitle-wrapper">
+			<p id="features-subtitle" style={`--n:${totalChars}`} class="text-[clamp(1.25rem,2vw,1.75rem)] leading-[1.5] text-[#3d3d3d]">
+				{
+					wordChars.map((chars, wi) => (
+						<>
+							<span class="inline-block whitespace-nowrap">
+								{
+									chars.map(({ char, index }) => (
+										<span style={`--wi:${index}`} class="reveal-word inline-block motion-reduce:opacity-100 motion-reduce:blur-none">
+											{char}
+										</span>
+									))
+								}
+							</span>
+							{wi < wordChars.length - 1 ? ' ' : ''}
+						</>
+					))
+				}
+			</p>
+		</div>
+	</div>
+
+	<!-- Zigzag card grid -->
+	<div id="features-grid" class="grid grid-cols-1 gap-6 md:grid-cols-12">
+		{
+			features.map((feature, i) => (
+				<article
+					class:list={[
+						'flex translate-y-8 flex-col overflow-hidden rounded-[20px] border border-black/[0.07] bg-white opacity-0 transition-[opacity,transform] duration-1000 ease-out data-[visible]:translate-y-0 data-[visible]:opacity-100 motion-reduce:translate-y-0 motion-reduce:opacity-100 motion-reduce:transition-none',
+						spans[i % spans.length],
+					]}
+					style={`transition-delay:${i * 150}ms`}
+				>
+					{/* Preview area (UI/screenshot to be added later) */}
+					<div class={`flex min-h-[240px] items-center justify-center bg-gradient-to-br ${tints[i % tints.length]} p-6`}>
+						<svg class="h-9 w-9 text-black/15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<rect x="3" y="3" width="18" height="18" rx="2" />
+							<circle cx="8.5" cy="8.5" r="1.5" />
+							<path d="M21 15l-5-5L5 21" />
+						</svg>
+					</div>
+
+					{/* Text */}
+					<div class="flex flex-1 flex-col p-6">
+						<h3 class="font-heading text-lg font-bold tracking-[-0.02em] text-[#101011]">{feature.title}</h3>
+						<p class="mt-2 flex-1 text-base leading-relaxed text-[#6b6b6b]">{feature.description}</p>
+						<a
+							href={feature.href ?? '#'}
+							class="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[#432348] transition-colors hover:text-[#2e1631]"
+						>
+							Learn more
+							<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+								<path d="M5 12h14" />
+								<path d="M12 5l7 7-7 7" />
+							</svg>
+						</a>
+					</div>
+				</article>
+			))
+		}
+	</div>
+</section>
+
+<script>
+	// Card fade-up on scroll
+	const gridEl = document.getElementById('features-grid');
+	if (gridEl && 'IntersectionObserver' in window) {
+		const observer = new IntersectionObserver(
+			(entries, obs) => {
+				for (const entry of entries) {
+					if (entry.isIntersecting) {
+						for (const card of gridEl.children) {
+							card.toggleAttribute('data-visible', true);
+						}
+						obs.unobserve(entry.target);
+					}
+				}
+			},
+			{ threshold: 0.1 }
+		);
+		observer.observe(gridEl);
+	} else if (gridEl) {
+		for (const card of gridEl.children) {
+			card.toggleAttribute('data-visible', true);
+		}
+	}
+
+	// Subtitle scroll-scrubbed reveal (same mechanism as section 2)
+	const wrapperEl = document.getElementById('features-subtitle-wrapper');
+	const revealEl = document.getElementById('features-subtitle');
+
+	if (wrapperEl && revealEl) {
+		const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		if (prefersReducedMotion) {
+			revealEl.style.setProperty('--p', '1');
+		} else {
+			const SCROLL_DISTANCE_MULTIPLIER = 3;
+			let startY = 0;
+			let endY = 1;
+			const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+
+			const measure = () => {
+				const rect = wrapperEl.getBoundingClientRect();
+				const absoluteTop = rect.top + window.scrollY;
+				const vh = window.innerHeight;
+				const distance = rect.height * SCROLL_DISTANCE_MULTIPLIER;
+				startY = absoluteTop - vh;
+				endY = startY + distance;
+			};
+			const applyProgress = () => {
+				revealEl.style.setProperty('--p', String(clamp01((window.scrollY - startY) / (endY - startY))));
+			};
+			let ticking = false;
+			const requestApply = () => {
+				if (!ticking) {
+					ticking = true;
+					requestAnimationFrame(() => {
+						applyProgress();
+						ticking = false;
+					});
+				}
+			};
+			measure();
+			applyProgress();
+			window.addEventListener('scroll', requestApply, { passive: true });
+			window.addEventListener('resize', () => {
+				measure();
+				requestApply();
+			});
+		}
+	}
+</script>

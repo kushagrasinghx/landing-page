@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroSection from '../components/HeroSection.astro';
+import ToolkitSection from '../components/ToolkitSection.astro';
+import TestimonialSection from '../components/TestimonialSection.astro';
+import FeaturesSection from '../components/FeaturesSection.astro';
+import PricingSection from '../components/PricingSection.astro';
+import FaqSection from '../components/FaqSection.astro';
+import CtaSection from '../components/CtaSection.astro';
+import { SITE } from '../consts';
+---
+
+<BaseLayout title={SITE.title} description={SITE.description}>
+	<HeroSection image={{ src: '/hero-dashboard.svg', alt: 'Hiring Forms dashboard preview' }} />
+	<ToolkitSection />
+	<TestimonialSection />
+	<FeaturesSection />
+	<PricingSection />
+	<FaqSection />
+	<CtaSection />
+</BaseLayout>
