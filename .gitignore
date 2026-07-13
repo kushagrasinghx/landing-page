@@ -22,3 +22,14 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# editor / tooling
+.vscode/
+.claude/
+CLAUDE.md
+
+# windows-specific files
+Thumbs.db
+
+# local env overrides
+.env*.local
